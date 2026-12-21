@@ -500,7 +500,40 @@ const departmentDescription = document.getElementById("departmentDescription");
 const departmentProducts = document.getElementById("departmentProducts");
 
 const products = document.querySelectorAll("#products .card");
+  const searchInput = document.getElementById("search");
 
+searchInput.addEventListener("input", () => {
+  const searchTerm = searchInput.value.toLowerCase().trim();
+
+  products.forEach(product => {
+    const name = (product.dataset.name || "").toLowerCase();
+    const description = product.textContent.toLowerCase();
+
+    const matches =
+      name.includes(searchTerm) ||
+      description.includes(searchTerm);
+
+    product.style.display = matches ? "" : "none";
+  });
+});
+
+
+const searchInput = document.getElementById("search");
+
+searchInput.addEventListener("input", () => {
+  const searchTerm = searchInput.value.toLowerCase().trim();
+
+  products.forEach(product => {
+    const productName = product.dataset.name.toLowerCase();
+    const productText = product.textContent.toLowerCase();
+
+    const matches =
+      productName.includes(searchTerm) ||
+      productText.includes(searchTerm);
+
+    product.style.display = matches ? "" : "none";
+  });
+});
 
 const departments = {
   gamer: {
