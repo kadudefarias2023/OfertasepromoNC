@@ -1077,11 +1077,14 @@ updateFavoriteButtons();
 
 const newProducts = document.getElementById("newProducts");
 
-const latestProducts = Array.from(products).slice(-4);
+if (newProducts) {
+  const latestProducts = Array.from(products).slice(-4);
 
-latestProducts.reverse().forEach(product => {
-  newProducts.appendChild(product.cloneNode(true));
-});
+  latestProducts.reverse().forEach(product => {
+    newProducts.appendChild(product.cloneNode(true));
+  });
+}
+
 updateFavoriteButtons();
 // =============================
 // PESQUISA
