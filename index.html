@@ -163,72 +163,33 @@ nav a:hover {
   color: white;
 }
 
-.products {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 22px;
-}
+  .products {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
 
-.card {
-  background: white;
-  border-radius: 17px;
-  overflow: hidden;
-  box-shadow: 0 5px 18px #30105a18;
-  transition: .2s;
-}
+  .product-image {
+    height: 125px;
+    font-size: 55px;
+  }
 
-.card:hover {
-  transform: translateY(-5px);
-}
+  .card-content {
+    padding: 12px;
+  }
 
-.product-image {
-  height: 175px;
-  background: linear-gradient(135deg, #eee3ff, #d4baff);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-size: 75px;
-}
+  .card h3 {
+    font-size: 15px;
+  }
 
-.card-content {
-  padding: 19px;
-}
+  .card p {
+    font-size: 13px;
+    min-height: auto;
+  }
 
-.tag {
-  display: inline-block;
-  background: #eee3ff;
-  color: #7026c9;
-  padding: 6px 10px;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: bold;
-  margin-bottom: 12px;
-}
-
-.card h3 {
-  font-size: 18px;
-  margin-bottom: 9px;
-}
-
-.card p {
-  color: #70677e;
-  font-size: 14px;
-  min-height: 42px;
-  margin-bottom: 17px;
-}
-
-.buy {
-  display: block;
-  background: #7026c9;
-  color: white;
-  padding: 13px;
-  border-radius: 10px;
-  text-align: center;
-  text-decoration: none;
-  font-weight: bold;
-}
-
-.buy:hover {
+  .buy {
+    padding: 12px 8px;
+    font-size: 13px;
+  } {
   background: #4e168e;
 }
 
@@ -261,10 +222,28 @@ footer {
   header {
     justify-content: center;
     text-align: center;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px 12px;
+  }
+
+  .logo {
+    font-size: 19px;
   }
 
   nav {
     justify-content: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+
+  nav a {
+    font-size: 14px;
+  }
+
+  .theme-toggle {
+    padding: 9px 13px;
   }
 
   .banner {
