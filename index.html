@@ -555,6 +555,67 @@ body.dark-mode .buy {
   background: #792bd1;
   color: white;
 }  
+/* SEÇÃO DE CONTATO */
+.contact-section {
+  text-align: center;
+  padding: 45px 20px;
+  margin: 45px auto;
+  max-width: 900px;
+  background: linear-gradient(135deg, #eee3ff, #e1ccff);
+  border-radius: 18px;
+}
+
+.contact-section h2 {
+  color: #492080;
+  font-size: 27px;
+  margin-bottom: 15px;
+}
+
+.contact-section p {
+  color: #5c4778;
+  margin-bottom: 20px;
+  line-height: 1.6;
+}
+
+.instagram-button {
+  display: inline-block;
+  background: linear-gradient(45deg, #833ab4, #c13584, #e1306c);
+  color: white !important;
+  text-decoration: none;
+  padding: 15px 25px;
+  border-radius: 12px;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+.instagram-button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 5px 15px #833ab455;
+}
+
+.contact-section .instagram-user {
+  margin-top: 15px;
+  margin-bottom: 0;
+  font-weight: bold;
+  color: #7026c9;
+}
+
+/* CONTATO NO MODO ESCURO */
+body.dark-mode .contact-section {
+  background: linear-gradient(135deg, #30213f, #241a32);
+}
+
+body.dark-mode .contact-section h2 {
+  color: #e2c5ff;
+}
+
+body.dark-mode .contact-section p {
+  color: #d0c5df;
+}
+
+body.dark-mode .contact-section .instagram-user {
+  color: #c58aff;
+}  
 </style>
 </head>
 
@@ -801,6 +862,24 @@ body.dark-mode .buy {
 
 </section>
 <footer>
+<!-- CONTATO -->
+<section class="contact-section">
+  <h2>💬 Ficou com alguma dúvida?</h2>
+  <p>
+    Quer saber mais sobre alguma oferta?
+    Entre em contato comigo pelo Instagram!
+  </p>
+
+  <a
+    href="https://www.instagram.com/kadu_nc/"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="instagram-button">
+    📸 Falar comigo no Instagram
+  </a>
+
+  <p class="instagram-user">@kadu_nc</p>
+</section>  
   <h3>🛒 OFERTAS PROMO NC</h3>
   <p>Ofertas e oportunidades em um só lugar.</p>
   <br>
