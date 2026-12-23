@@ -616,6 +616,36 @@ body.dark-mode .contact-section p {
 body.dark-mode .contact-section .instagram-user {
   color: #c58aff;
 }  
+/* BOTÃO DE COMPARTILHAR */
+.share-button {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: #e8fff0;
+  color: #168b45;
+  font-size: 19px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  z-index: 5;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  transition: 0.2s;
+}
+
+.share-button:hover {
+  transform: scale(1.12);
+  background: #c9f7d9;
+}
+
+/* MODO ESCURO */
+body.dark-mode .share-button {
+  background: #244b35;
+  color: #ffffff;
+}  
 </style>
 </head>
 
@@ -939,6 +969,8 @@ function updateFavoriteButtons() {
 
 // Adiciona os corações aos produtos originais
 products.forEach(product => {
+
+  // BOTÃO DE FAVORITOS
   if (!product.querySelector(".favorite-button")) {
     const button = document.createElement("button");
 
@@ -949,6 +981,19 @@ products.forEach(product => {
 
     product.prepend(button);
   }
+
+  // BOTÃO DE COMPARTILHAR
+  if (!product.querySelector(".share-button")) {
+    const shareButton = document.createElement("button");
+
+    shareButton.className = "share-button";
+    shareButton.type = "button";
+    shareButton.textContent = "📲";
+    shareButton.setAttribute("aria-label", "Compartilhar produto");
+
+    product.appendChild(shareButton);
+  }
+
 });
 
 updateFavoriteButtons();
@@ -1121,9 +1166,33 @@ function backFromProduct() {
 // CLIQUES NOS PRODUTOS E FAVORITOS
 // =============================
 
+d
 document.addEventListener("click", event => {
 
-  // Clique no coração
+  // COMPARTILHAR NO WHATSAPP
+  const shareButton = event.target.closest(".share-button");
+
+  if (shareButton) {
+    const product = shareButton.closest(".card");
+
+    const name = product.querySelector("h3")?.textContent || "Produto";
+    const buyLink = product.querySelector(".buy")?.href;
+    const siteLink = window.location.href.split("#")[0];
+
+    const message =
+      `Olha esse achadinho que encontrei no Ofertas Promo NC! 🛍️\n\n` +
+      `📦 ${name}\n\n` +
+      `🔗 Confira a oferta: ${buyLink || siteLink}`;
+
+    const whatsappLink =
+      "https://wa.me/?text=" + encodeURIComponent(message);
+
+    window.open(whatsappLink, "_blank");
+
+    return;
+  }
+
+  // FAVORITOS
   const button = event.target.closest(".favorite-button");
 
   if (button) {
@@ -1144,6 +1213,27 @@ document.addEventListener("click", event => {
     );
 
     updateFavoriteButtons();
+
+    if (
+      currentDepartment === "favoritos" &&
+      !departmentPage.hidden
+    ) {
+      openDepartment("favoritos");
+    }
+
+    return;
+  }
+
+  // NÃO ABRIR DETALHES AO CLICAR NO LINK DE COMPRA
+  if (event.target.closest(".buy")) return;
+
+  // ABRIR DETALHES DO PRODUTO
+  const product = event.target.closest(".card");
+
+  if (product) {
+    openProduct(product);
+  }
+});
 
     // Atualiza a lista se estiver na página de favoritos
     if (
