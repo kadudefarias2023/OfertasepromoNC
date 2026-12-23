@@ -339,6 +339,40 @@ footer {
   color: #6b35c9;
   margin: 12px 0;
 }
+
+
+/* SISTEMA DE FAVORITOS */
+
+.card {
+  position: relative;
+}
+
+.favorite-button {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: white;
+  color: #777;
+  font-size: 23px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  z-index: 5;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  transition: 0.2s;
+}
+
+.favorite-button:hover {
+  transform: scale(1.12);
+}
+
+.favorite-button.active {
+  color: #e63956;
+}
   
 </style>
 </head>
@@ -377,12 +411,13 @@ footer {
     Explore as categorias
   </h2>
 
-  <div class="categories">
+<div class="categories">
     <button class="active" data-category="todos">Todos</button>
     <button data-category="gamer">🎮 Área Gamer</button>
     <button data-category="casa">🏠 Casa</button>
     <button data-category="tecnologia">💻 Tecnologia</button>
     <button data-category="celulares">📱 Celulares</button>
+    <button data-category="favoritos">❤️ Meus Favoritos</button>
   </div>
 
   <h2 class="section-title" id="ofertas">
@@ -579,6 +614,70 @@ const departmentProducts = document.getElementById("departmentProducts");
 
 const products = document.querySelectorAll("#products .card");
 
+// SISTEMA DE FAVORITOS
+
+const favoriteStorageKey = "ofertasPromoNC_favoritos";
+
+function getFavorites() {
+  return JSON.parse(localStorage.getItem(favoriteStorageKey) || "[]");
+}
+
+function getProductKey(product) {
+  return (product.dataset.category || "") + "|" +
+         (product.dataset.name || "").toLowerCase().trim();
+}
+
+function updateFavoriteButtons() {
+  const favorites = getFavorites();
+
+  document.querySelectorAll(".card").forEach(product => {
+    const button = product.querySelector(".favorite-button");
+
+    if (button) {
+      const active = favorites.includes(getProductKey(product));
+      button.classList.toggle("active", active);
+      button.textContent = active ? "♥" : "♡";
+    }
+  });
+}
+
+// Adiciona os corações aos produtos
+products.forEach(product => {
+  if (!product.querySelector(".favorite-button")) {
+    const button = document.createElement("button");
+
+    button.className = "favorite-button";
+    button.type = "button";
+    button.textContent = "♡";
+    button.setAttribute("aria-label", "Adicionar aos favoritos");
+
+    product.prepend(button);
+  }
+});
+
+// Salva ou remove um favorito
+document.addEventListener("click", event => {
+  const button = event.target.closest(".favorite-button");
+
+  if (!button) return;
+
+  const product = button.closest(".card");
+  const key = getProductKey(product);
+  let favorites = getFavorites();
+
+  if (favorites.includes(key)) {
+    favorites = favorites.filter(item => item !== key);
+  } else {
+    favorites.push(key);
+  }
+
+  localStorage.setItem(favoriteStorageKey, JSON.stringify(favorites));
+
+  updateFavoriteButtons();
+});
+
+updateFavoriteButtons();
+  
 const searchInput = document.getElementById("search");
 
 searchInput.addEventListener("input", () => {
@@ -597,6 +696,10 @@ searchInput.addEventListener("input", () => {
 });
 
 const departments = {
+  favoritos: {
+  title: "❤️ Meus Favoritos",
+  description: "Aqui estão os produtos que você salvou."
+},
   gamer: {
     title: "🎮 Área Gamer",
     description: "Os melhores achadinhos para seu setup e suas partidas."
@@ -632,12 +735,22 @@ function openDepartment(category) {
   departmentDescription.textContent = department.description;
 
   departmentProducts.innerHTML = "";
+products.forEach(product => {
+  const favorites = getFavorites();
+  const isFavorite = favorites.includes(getProductKey(product));
 
-  products.forEach(product => {
-    if (category === "todos" || product.dataset.category === category) {
-      departmentProducts.appendChild(product.cloneNode(true));
-    }
-  });
+  if (
+    category === "todos" ||
+    product.dataset.category === category ||
+    (category === "favoritos" && isFavorite)
+  ) {
+    if (category === "favoritos" && !isFavorite) return;
+
+    departmentProducts.appendChild(product.cloneNode(true));
+  }
+});
+
+updateFavoriteButtons();
 
   homePage.hidden = true;
   departmentPage.hidden = false;
