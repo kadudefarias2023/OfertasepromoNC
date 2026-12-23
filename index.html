@@ -918,6 +918,7 @@ body.dark-mode .share-button {
 
 <script>
 
+
 const homePage = document.querySelector("main");
 const departmentPage = document.getElementById("departmentPage");
 const departmentTitle = document.getElementById("departmentTitle");
@@ -967,10 +968,13 @@ function updateFavoriteButtons() {
   });
 }
 
-// Adiciona os corações aos produtos originais
+// =============================
+// BOTÕES DOS PRODUTOS
+// =============================
+
 products.forEach(product => {
 
-  // BOTÃO DE FAVORITOS
+  // FAVORITOS
   if (!product.querySelector(".favorite-button")) {
     const button = document.createElement("button");
 
@@ -982,7 +986,7 @@ products.forEach(product => {
     product.prepend(button);
   }
 
-  // BOTÃO DE COMPARTILHAR
+  // COMPARTILHAMENTO
   if (!product.querySelector(".share-button")) {
     const shareButton = document.createElement("button");
 
@@ -1026,27 +1030,22 @@ const departments = {
     title: "🎮 Área Gamer",
     description: "Os melhores achadinhos para seu setup e suas partidas."
   },
-
   casa: {
     title: "🏠 Casa",
     description: "Produtos úteis para deixar sua casa ainda melhor."
   },
-
   tecnologia: {
     title: "💻 Tecnologia",
     description: "Confira nossos achadinhos de tecnologia."
   },
-
   celulares: {
     title: "📱 Celulares",
     description: "Confira nossas ofertas de celulares e smartphones."
   },
-
   favoritos: {
     title: "❤️ Meus Favoritos",
     description: "Aqui estão os produtos que você salvou."
   },
-
   todos: {
     title: "🔥 Todas as ofertas",
     description: "Confira todos os produtos disponíveis na loja."
@@ -1103,7 +1102,6 @@ function backToHome() {
 
 function openProduct(product) {
 
-  // Mantém a página de origem ao abrir produtos recomendados
   if (productDetailPage.hidden) {
     previousPage = departmentPage.hidden ? "home" : "department";
   }
@@ -1133,7 +1131,7 @@ function openProduct(product) {
 
   productDetailContent.appendChild(layout);
 
-  // Produtos relacionados
+  // PRODUTOS RELACIONADOS
   relatedProducts.innerHTML = "";
 
   products.forEach(item => {
@@ -1163,10 +1161,9 @@ function backFromProduct() {
 }
 
 // =============================
-// CLIQUES NOS PRODUTOS E FAVORITOS
+// CLIQUES NOS PRODUTOS
 // =============================
 
-d
 document.addEventListener("click", event => {
 
   // COMPARTILHAR NO WHATSAPP
@@ -1224,32 +1221,10 @@ document.addEventListener("click", event => {
     return;
   }
 
-  // NÃO ABRIR DETALHES AO CLICAR NO LINK DE COMPRA
+  // NÃO ABRIR DETALHES AO CLICAR NA COMPRA
   if (event.target.closest(".buy")) return;
 
-  // ABRIR DETALHES DO PRODUTO
-  const product = event.target.closest(".card");
-
-  if (product) {
-    openProduct(product);
-  }
-});
-
-    // Atualiza a lista se estiver na página de favoritos
-    if (
-      currentDepartment === "favoritos" &&
-      !departmentPage.hidden
-    ) {
-      openDepartment("favoritos");
-    }
-
-    return;
-  }
-
-  // Não abrir detalhes ao clicar no link de compra
-  if (event.target.closest(".buy")) return;
-
-  // Clique em qualquer outro lugar do card
+  // ABRIR DETALHES
   const product = event.target.closest(".card");
 
   if (product) {
@@ -1266,10 +1241,13 @@ document.querySelectorAll(".categories button").forEach(button => {
     openDepartment(button.dataset.category);
   });
 });
+
+// =============================
 // MODO CLARO E ESCURO
+// =============================
+
 const themeToggle = document.getElementById("themeToggle");
 
-// Verifica se o visitante já escolheu um tema
 if (localStorage.getItem("temaOfertas") === "escuro") {
   document.body.classList.add("dark-mode");
   themeToggle.textContent = "☀️";
