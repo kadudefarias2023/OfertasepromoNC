@@ -373,7 +373,26 @@ footer {
 .favorite-button.active {
   color: #e63956;
 }
-  
+.detail-info .price {
+  margin: 20px 0;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.detail-info .buy {
+  display: inline-block;
+  margin-top: 10px;
+}
+
+@media (max-width: 650px) {
+  .product-detail-content {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-image img {
+    max-height: 280px;
+  }
+}  
 </style>
 </head>
 
@@ -596,7 +615,24 @@ footer {
   </div>
 
 </section>
+<!-- PÁGINA DE DETALHES DO PRODUTO -->
+<section class="container product-detail-page" id="productDetailPage" hidden>
 
+  <button class="back-button" onclick="backFromProduct()">
+    ← Voltar
+  </button>
+
+  <div id="productDetailContent">
+  </div>
+
+  <h2 class="section-title">
+    🛍️ Você também pode gostar
+  </h2>
+
+  <div class="products" id="relatedProducts">
+  </div>
+
+</section>
 <footer>
   <h3>🛒 OFERTAS PROMO NC</h3>
   <p>Ofertas e oportunidades em um só lugar.</p>
@@ -611,7 +647,11 @@ const departmentPage = document.getElementById("departmentPage");
 const departmentTitle = document.getElementById("departmentTitle");
 const departmentDescription = document.getElementById("departmentDescription");
 const departmentProducts = document.getElementById("departmentProducts");
+const productDetailPage = document.getElementById("productDetailPage");
+const productDetailContent = document.getElementById("productDetailContent");
+const relatedProducts = document.getElementById("relatedProducts");
 
+let previousPage = "home";
 const products = document.querySelectorAll("#products .card");
 
 // SISTEMA DE FAVORITOS
@@ -759,6 +799,88 @@ updateFavoriteButtons();
 }
 
 function backToHome() {
+  // ABRIR DETALHES DO PRODUTO
+
+function openProduct(product) {
+  previousPage = departmentPage.hidden ? "home" : "department";
+
+  homePage.hidden = true;
+  departmentPage.hidden = true;
+  productDetailPage.hidden = false;
+
+  const image = product.querySelector(".product-image").cloneNode(true);
+  const content = product.querySelector(".card-content").cloneNode(true);
+
+  const favoriteButton = product.querySelector(".favorite-button");
+
+  if (favoriteButton) {
+    favoriteButton.remove();
+  }
+
+  productDetailContent.innerHTML = "";
+
+  const layout = document.createElement("div");
+  layout.className = "product-detail-content";
+
+  const imageArea = document.createElement("div");
+  imageArea.className = "detail-image";
+  imageArea.appendChild(image);
+
+  const infoArea = document.createElement("div");
+  infoArea.className = "detail-info";
+  infoArea.appendChild(content);
+
+  layout.appendChild(imageArea);
+  layout.appendChild(infoArea);
+
+  productDetailContent.appendChild(layout);
+
+  // PRODUTOS DA MESMA CATEGORIA
+
+  relatedProducts.innerHTML = "";
+
+  products.forEach(item => {
+    if (
+      item.dataset.category === product.dataset.category &&
+      getProductKey(item) !== getProductKey(product)
+    ) {
+      relatedProducts.appendChild(item.cloneNode(true));
+    }
+  });
+
+  updateFavoriteButtons();
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// VOLTAR DA PÁGINA DE DETALHES
+
+function backFromProduct() {
+  productDetailPage.hidden = true;
+
+  if (previousPage === "department") {
+    departmentPage.hidden = false;
+  } else {
+    homePage.hidden = false;
+  }
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// CLIQUE NOS PRODUTOS
+
+document.addEventListener("click", event => {
+  const product = event.target.closest(".card");
+
+  if (!product) return;
+
+  if (
+    event.target.closest(".buy") ||
+    event.target.closest(".favorite-button")
+  ) return;
+
+  openProduct(product);
+});
   departmentPage.hidden = true;
   homePage.hidden = false;
 
