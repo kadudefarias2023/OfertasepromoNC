@@ -683,6 +683,28 @@ body.dark-mode .sort-container select {
   background: #29243a;
   color: white;
   border-color: #8054d9;
+} 
+#newProducts {
+  margin-bottom: 30px;
+}
+
+#newProducts:empty {
+  display: none;
+}
+
+#newProducts .card {
+  animation: showNewProduct 0.3s ease;
+}
+
+@keyframes showNewProduct {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }  
 </style>
 </head>
@@ -721,7 +743,12 @@ body.dark-mode .sort-container select {
       placeholder="🔎 Pesquise um produto..."
     >
   </div>
+<h2 class="section-title">
+  🆕 Novidades
+</h2>
 
+<div class="products" id="newProducts">
+</div>
   <h2 class="section-title" id="categorias">
     Explore as categorias
   </h2>
@@ -977,6 +1004,17 @@ const productDetailContent = document.getElementById("productDetailContent");
 const relatedProducts = document.getElementById("relatedProducts");
 
 const products = document.querySelectorAll("#products .card");
+  // =============================
+// PRODUTOS RECÉM-ADICIONADOS
+// =============================
+
+const newProducts = document.getElementById("newProducts");
+
+const latestProducts = Array.from(products).slice(-4);
+
+latestProducts.reverse().forEach(product => {
+  newProducts.appendChild(product.cloneNode(true));
+});
 const searchInput = document.getElementById("search");
 
 let previousPage = "home";
