@@ -881,12 +881,12 @@ document.addEventListener("click", event => {
 
   openProduct(product);
 });
+  function backToHome() {
   departmentPage.hidden = true;
   homePage.hidden = false;
 
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
-
 document.querySelectorAll(".categories button").forEach(button => {
   button.addEventListener("click", () => {
     openDepartment(button.dataset.category);
