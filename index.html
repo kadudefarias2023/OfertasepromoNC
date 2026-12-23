@@ -1004,21 +1004,6 @@ const productDetailContent = document.getElementById("productDetailContent");
 const relatedProducts = document.getElementById("relatedProducts");
 
 const products = document.querySelectorAll("#products .card");
-  // =============================
-// PRODUTOS RECÉM-ADICIONADOS
-// =============================
-
-const newProducts = document.getElementById("newProducts");
-
-const latestProducts = Array.from(products).slice(-4);
-
-latestProducts.reverse().forEach(product => {
-  newProducts.appendChild(product.cloneNode(true));
-});
-const searchInput = document.getElementById("search");
-
-let previousPage = "home";
-let currentDepartment = "todos";
 
 // =============================
 // SISTEMA DE FAVORITOS
@@ -1040,6 +1025,7 @@ function getProductKey(product) {
 }
 
 function updateFavoriteButtons() {
+
   const favorites = getFavorites();
 
   document.querySelectorAll(".card").forEach(product => {
@@ -1084,9 +1070,19 @@ products.forEach(product => {
   }
 
 });
+updateFavoriteButtons();  
+// =============================
+// PRODUTOS RECÉM-ADICIONADOS
+// =============================
 
+const newProducts = document.getElementById("newProducts");
+
+const latestProducts = Array.from(products).slice(-4);
+
+latestProducts.reverse().forEach(product => {
+  newProducts.appendChild(product.cloneNode(true));
+});
 updateFavoriteButtons();
-
 // =============================
 // PESQUISA
 // =============================
