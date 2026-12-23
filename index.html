@@ -647,24 +647,34 @@ const departmentPage = document.getElementById("departmentPage");
 const departmentTitle = document.getElementById("departmentTitle");
 const departmentDescription = document.getElementById("departmentDescription");
 const departmentProducts = document.getElementById("departmentProducts");
+
 const productDetailPage = document.getElementById("productDetailPage");
 const productDetailContent = document.getElementById("productDetailContent");
 const relatedProducts = document.getElementById("relatedProducts");
 
-let previousPage = "home";
 const products = document.querySelectorAll("#products .card");
+const searchInput = document.getElementById("search");
 
+let previousPage = "home";
+let currentDepartment = "todos";
+
+// =============================
 // SISTEMA DE FAVORITOS
+// =============================
 
 const favoriteStorageKey = "ofertasPromoNC_favoritos";
 
 function getFavorites() {
-  return JSON.parse(localStorage.getItem(favoriteStorageKey) || "[]");
+  try {
+    return JSON.parse(localStorage.getItem(favoriteStorageKey) || "[]");
+  } catch {
+    return [];
+  }
 }
 
 function getProductKey(product) {
   return (product.dataset.category || "") + "|" +
-         (product.dataset.name || "").toLowerCase().trim();
+    (product.dataset.name || "").toLowerCase().trim();
 }
 
 function updateFavoriteButtons() {
@@ -681,7 +691,7 @@ function updateFavoriteButtons() {
   });
 }
 
-// Adiciona os corações aos produtos
+// Adiciona os corações aos produtos originais
 products.forEach(product => {
   if (!product.querySelector(".favorite-button")) {
     const button = document.createElement("button");
@@ -695,30 +705,11 @@ products.forEach(product => {
   }
 });
 
-// Salva ou remove um favorito
-document.addEventListener("click", event => {
-  const button = event.target.closest(".favorite-button");
-
-  if (!button) return;
-
-  const product = button.closest(".card");
-  const key = getProductKey(product);
-  let favorites = getFavorites();
-
-  if (favorites.includes(key)) {
-    favorites = favorites.filter(item => item !== key);
-  } else {
-    favorites.push(key);
-  }
-
-  localStorage.setItem(favoriteStorageKey, JSON.stringify(favorites));
-
-  updateFavoriteButtons();
-});
-
 updateFavoriteButtons();
-  
-const searchInput = document.getElementById("search");
+
+// =============================
+// PESQUISA
+// =============================
 
 searchInput.addEventListener("input", () => {
   const searchTerm = searchInput.value.toLowerCase().trim();
@@ -735,11 +726,11 @@ searchInput.addEventListener("input", () => {
   });
 });
 
+// =============================
+// DEPARTAMENTOS
+// =============================
+
 const departments = {
-  favoritos: {
-  title: "❤️ Meus Favoritos",
-  description: "Aqui estão os produtos que você salvou."
-},
   gamer: {
     title: "🎮 Área Gamer",
     description: "Os melhores achadinhos para seu setup e suas partidas."
@@ -760,6 +751,11 @@ const departments = {
     description: "Confira nossas ofertas de celulares e smartphones."
   },
 
+  favoritos: {
+    title: "❤️ Meus Favoritos",
+    description: "Aqui estão os produtos que você salvou."
+  },
+
   todos: {
     title: "🔥 Todas as ofertas",
     description: "Confira todos os produtos disponíveis na loja."
@@ -771,38 +767,55 @@ function openDepartment(category) {
 
   if (!department) return;
 
+  currentDepartment = category;
+
   departmentTitle.textContent = department.title;
   departmentDescription.textContent = department.description;
 
   departmentProducts.innerHTML = "";
-products.forEach(product => {
+
   const favorites = getFavorites();
-  const isFavorite = favorites.includes(getProductKey(product));
 
-  if (
-    category === "todos" ||
-    product.dataset.category === category ||
-    (category === "favoritos" && isFavorite)
-  ) {
-    if (category === "favoritos" && !isFavorite) return;
+  products.forEach(product => {
+    const isFavorite = favorites.includes(getProductKey(product));
 
-    departmentProducts.appendChild(product.cloneNode(true));
-  }
-});
+    const matches =
+      category === "todos" ||
+      product.dataset.category === category ||
+      (category === "favoritos" && isFavorite);
 
-updateFavoriteButtons();
+    if (matches) {
+      departmentProducts.appendChild(product.cloneNode(true));
+    }
+  });
 
   homePage.hidden = true;
+  productDetailPage.hidden = true;
   departmentPage.hidden = false;
+
+  updateFavoriteButtons();
 
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function backToHome() {
-  // ABRIR DETALHES DO PRODUTO
+  departmentPage.hidden = true;
+  productDetailPage.hidden = true;
+  homePage.hidden = false;
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// =============================
+// DETALHES DOS PRODUTOS
+// =============================
 
 function openProduct(product) {
-  previousPage = departmentPage.hidden ? "home" : "department";
+
+  // Mantém a página de origem ao abrir produtos recomendados
+  if (productDetailPage.hidden) {
+    previousPage = departmentPage.hidden ? "home" : "department";
+  }
 
   homePage.hidden = true;
   departmentPage.hidden = true;
@@ -810,12 +823,6 @@ function openProduct(product) {
 
   const image = product.querySelector(".product-image").cloneNode(true);
   const content = product.querySelector(".card-content").cloneNode(true);
-
-  const favoriteButton = product.querySelector(".favorite-button");
-
-  if (favoriteButton) {
-    favoriteButton.remove();
-  }
 
   productDetailContent.innerHTML = "";
 
@@ -835,8 +842,7 @@ function openProduct(product) {
 
   productDetailContent.appendChild(layout);
 
-  // PRODUTOS DA MESMA CATEGORIA
-
+  // Produtos relacionados
   relatedProducts.innerHTML = "";
 
   products.forEach(item => {
@@ -853,8 +859,6 @@ function openProduct(product) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-// VOLTAR DA PÁGINA DE DETALHES
-
 function backFromProduct() {
   productDetailPage.hidden = true;
 
@@ -867,26 +871,60 @@ function backFromProduct() {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-// CLIQUE NOS PRODUTOS
+// =============================
+// CLIQUES NOS PRODUTOS E FAVORITOS
+// =============================
 
 document.addEventListener("click", event => {
+
+  // Clique no coração
+  const button = event.target.closest(".favorite-button");
+
+  if (button) {
+    const product = button.closest(".card");
+    const key = getProductKey(product);
+
+    let favorites = getFavorites();
+
+    if (favorites.includes(key)) {
+      favorites = favorites.filter(item => item !== key);
+    } else {
+      favorites.push(key);
+    }
+
+    localStorage.setItem(
+      favoriteStorageKey,
+      JSON.stringify(favorites)
+    );
+
+    updateFavoriteButtons();
+
+    // Atualiza a lista se estiver na página de favoritos
+    if (
+      currentDepartment === "favoritos" &&
+      !departmentPage.hidden
+    ) {
+      openDepartment("favoritos");
+    }
+
+    return;
+  }
+
+  // Não abrir detalhes ao clicar no link de compra
+  if (event.target.closest(".buy")) return;
+
+  // Clique em qualquer outro lugar do card
   const product = event.target.closest(".card");
 
-  if (!product) return;
-
-  if (
-    event.target.closest(".buy") ||
-    event.target.closest(".favorite-button")
-  ) return;
-
-  openProduct(product);
+  if (product) {
+    openProduct(product);
+  }
 });
-  function backToHome() {
-  departmentPage.hidden = true;
-  homePage.hidden = false;
 
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
+// =============================
+// BOTÕES DAS CATEGORIAS
+// =============================
+
 document.querySelectorAll(".categories button").forEach(button => {
   button.addEventListener("click", () => {
     openDepartment(button.dataset.category);
