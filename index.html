@@ -646,6 +646,44 @@ body.dark-mode .share-button {
   background: #244b35;
   color: #ffffff;
 }  
+.sort-container {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 15px 0 20px;
+  flex-wrap: wrap;
+}
+
+.sort-container label {
+  font-weight: 600;
+  color: #6b4bc3;
+}
+
+.sort-container select {
+  padding: 10px 14px;
+  border: 2px solid #b69af5;
+  border-radius: 10px;
+  background: white;
+  color: #333;
+  font-size: 14px;
+  cursor: pointer;
+  outline: none;
+}
+
+.sort-container select:focus {
+  border-color: #8054d9;
+}
+
+body.dark-mode .sort-container label {
+  color: #c7adff;
+}
+
+body.dark-mode .sort-container select {
+  background: #29243a;
+  color: white;
+  border-color: #8054d9;
+}  
 </style>
 </head>
 
@@ -697,12 +735,21 @@ body.dark-mode .share-button {
     <button data-category="favoritos">❤️ Meus Favoritos</button>
   </div>
 
-  <h2 class="section-title" id="ofertas">
-    🔥 Produtos em destaque
-  </h2>
+ <h2 class="section-title" id="ofertas">
+  🔥 Produtos em destaque
+</h2>
 
-  <div class="products" id="products">
+<div class="sort-container">
+  <label for="sortProducts">Ordenar por:</label>
 
+  <select id="sortProducts">
+    <option value="padrao">Padrão</option>
+    <option value="menor">Menor preço</option>
+    <option value="maior">Maior preço</option>
+  </select>
+</div>
+
+<div class="products" id="products">
     <article class="card" data-category="gamer"
       data-name="mouse gamer logitech g305">
       <div class="product-image"><img src="logitech02cBranco.png" alt="Mouse Gamer Logitech"></div>
@@ -1265,6 +1312,75 @@ themeToggle.addEventListener("click", () => {
     modoEscuro ? "escuro" : "claro"
   );
 });
+// =============================
+// ORDENAÇÃO DOS PRODUTOS POR PREÇO
+// =============================
+
+const sortSelect = document.getElementById("sortProducts");
+
+// Guardar a ordem original dos produtos
+products.forEach((product, index) => {
+  product.dataset.originalOrder = index;
+});
+
+// Converter o primeiro preço do card para número
+function getProductPrice(product) {
+  const priceElement = product.querySelector(".price");
+
+  if (!priceElement) return null;
+
+  const match = priceElement.textContent.match(/R\$\s*([\d.]+(?:,\d{2})?)/i);
+
+  if (!match) return null;
+
+  return Number(
+    match[1].replace(/\./g, "").replace(",", ".")
+  );
+}
+
+// Organizar os produtos
+function sortProductCards(container, order) {
+  const cards = Array.from(container.children).filter(element =>
+    element.classList.contains("card")
+  );
+
+  cards.sort((a, b) => {
+    if (order === "padrao") {
+      return Number(a.dataset.originalOrder) -
+             Number(b.dataset.originalOrder);
+    }
+
+    const priceA = getProductPrice(a);
+    const priceB = getProductPrice(b);
+
+    // Produtos sem preço ficam no final
+    if (priceA === null) return 1;
+    if (priceB === null) return -1;
+
+    return order === "menor"
+      ? priceA - priceB
+      : priceB - priceA;
+  });
+
+  const otherElements = Array.from(container.children).filter(element =>
+    !element.classList.contains("card")
+  );
+
+  [...cards, ...otherElements].forEach(element => {
+    container.appendChild(element);
+  });
+}
+
+// Quando o visitante mudar a ordenação
+sortSelect.addEventListener("change", () => {
+  const order = sortSelect.value;
+
+  sortProductCards(document.getElementById("products"), order);
+
+  if (!departmentPage.hidden) {
+    sortProductCards(departmentProducts, order);
+  }
+});  
 </script>
 
 </body>
